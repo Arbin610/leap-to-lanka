@@ -1,7 +1,6 @@
 /* The living miniature: flat pigment, ink line and pattern, after the hill painters of the
    Ramayana. It replaces the older painters; the rules of the game do not change. */
 'use strict';
-const PREVIEW=true; /* one chapter painted so far */
 const Q={ink:'#2b1712',cream:'#f4e6c6',red:'#b32a20',gold:'#e8b840',goldL:'#f6d774',green:'#2f6a5b',leaf:'#4b6b3a',indigo:'#26405f',skin:'#efd3a0',skin2:'#d3a86e',face:'#e79a84'};
 const MP=[
  {ground:'#ebb54e',warm:'#fbd98a',deep:'#c98a2a',band:'#26405f',sea:['#7fa09f','#2f5668'],hill:['#dba296','#b9a3bb','#e6cda2','#a3b39c'],sun:1,sx:.7,sy:236,sr:62},
@@ -76,7 +75,7 @@ function mTree(x,X,Y,s,r,P){x.save();x.translate(X,Y);x.scale(s,s);limb(x,[[0,14
 function cones(x,r,w,h,cols,y0=0,sz=1){for(let y=y0,j=0;y<h+60;y+=(58+r()*22)*sz,j++){const n=Math.max(2,Math.round(w/(74*sz)));for(let i=0;i<=n;i++){const X=(i+(j%2)*.5-.25+r()*.3)*w/n,W=(44+r()*26)*sz,H=(120+r()*60)*sz,Y=y+r()*24*sz,k=cols[(i*2+j*3+(r()*2|0))%cols.length];shape(x,[[X-W,Y+H],[X-W*.72,Y+H*.42],[X-W*.3,Y+H*.1],[X,Y],[X+W*.36,Y+H*.13],[X+W*.76,Y+H*.46],[X+W,Y+H]],k,Q.ink,2.2);for(let q=1;q<4;q++)line(x,[[X-W*.34+q*9*sz,Y+H*(.12+q*.12)],[X-W*.04+q*8*sz,Y+H*(.2+q*.13)],[X+W*.12+q*7*sz,Y+H*(.36+q*.12)]],mix(k,Q.ink,.38),1.7)}}}
 paintRock=(P0,w,h,seed,q,o={})=>{const P=MP[Math.max(0,PAL.indexOf(P0))],r=rng(seed),m=o.flat?130:64,c=cnv((w+m*2)*q,(h+m)*q),x=c.getContext('2d');x.scale(q,q);x.translate(m,m);
   const L=[],R=[],n=Math.ceil(h/34);for(let i=0;i<=n;i++){const y=i/n*h,k=o.flat?1:Math.min(1,.36+Math.pow(y/150,.7)*.64),j=o.flat?20:9;L.push([w*(.5-.5*k)+(r()-.5)*j,y+6]);R.push([w*(.5+.5*k)+(r()-.5)*j,y+6])}
-  const pts=[...(o.flat?[[w*.25,-4],[w*.5,3],[w*.75,-3]]:[[w*.5,-8]]),...R,...L.reverse()];const cols=o.cracks?['#3b3a5c','#4c4468','#2f3452']:P.hill;
+  const pts=[...(o.flat?[[w*.25,-4],[w*.5,3],[w*.75,-3]]:[[w*.5,-8]]),...R,...L.reverse()];const cols=o.gold?['#f0c04a','#f6d774','#dfa032','#f3cd62']:o.cracks?['#3b3a5c','#4c4468','#2f3452']:P.hill;
   shape(x,pts,cols[0]);x.save();spline(x,pts,true);x.clip();cones(x,r,w,h,cols,o.flat?-26:-4,o.flat?1.1:clamp(w/110,.85,1.3));
   if(o.flat){x.fillStyle=mix(Q.leaf,P.ground,.25);x.beginPath();x.moveTo(-40,-30);x.lineTo(w+40,-30);for(let i=20;i>=0;i--)x.quadraticCurveTo((i+.5)/20*w,30+r()*10,i/20*w,15);x.fill();x.strokeStyle=Q.ink;x.lineWidth=2.2;x.stroke();for(let i=0;i<w/16;i++){const a=r()*w,b=2+r()*12;line(x,[[a,b+6],[a+2,b-3]],'#b3bd6b',2)}}
   if(o.cracks)for(let i=0;i<h/44;i++){let a=w*(.1+r()*.8),y=r()*h;const p=[[a,y]];for(let j=0;j<5;j++){a+=(r()-.5)*50;y+=12+r()*18;p.push([a,y])}line(x,p,Q.ink,9);line(x,p,Q.red,6.4);line(x,p,Q.goldL,2.8)}
@@ -130,17 +129,17 @@ Object.assign(World.prototype,{
     /* far shore: small cones, trees, a shrine here and there */
     const fw=2200,fh=150,fc=this.far=cnv(fw*q,fh*q);{const x=fc.getContext('2d');x.scale(q,q);const pal=M.hill.map(k=>mix(k,M.ground,.34));for(let g=0;g<4;g++){const X0=140+g*560+r()*120,W=230+r()*170;for(let i=0;i<9;i++){const u=((i*.618)%1),X=X0+(u-.5)*W,h=(50+r()*58)*(1-Math.abs(u-.5)),w=34+r()*22;shape(x,[[X-w,fh],[X-w*.6,fh-h*.55],[X,fh-h],[X+w*.6,fh-h*.5],[X+w,fh]],pal[(i+g)%4],mix(Q.ink,M.ground,.25),1.6);line(x,[[X-w*.2,fh-h*.75],[X+w*.1,fh-h*.5],[X+w*.2,fh-h*.2]],mix(pal[(i+g)%4],Q.ink,.35),1.2);if(i%3==0)mTree(x,X,fh-h*.9,.26+r()*.12,r,M)}if(g%2==0){x.save();x.translate(X0+W*.36,fh-50);x.scale(.42,.42);pav_(x,0,30,96,84,Q.cream,g?Q.red:Q.gold);x.restore()}}}
     this.sea=Array.from({length:7},(_,i)=>{const k=i/6,h=[34,44,56,70,84,96,150][i];return{k,h,c:mSea(M,1200,h,q,70+i+ci*9,k)}});
-    this.rocks=[96,118,150,132].map((w,i)=>paintRock(P,w,640,61+i+ci*9,q));this.jawU=paintJaw(P,1,q);this.jawD=paintJaw(P,0,q);this.wall=paintRock(P,150,620,83+ci,q,{cracks:1,bare:1});this.main=ci==1?paintRock(P,620,460,97,q*.9):null;this.storm=[91,92].map(i=>paintStormCloud(P,i,q));this.tower=paintTower(P,q);
-    this.lanka=null;this.houses=ci==5?[0,1,2,3].map(i=>paintHouse(P,q,i)):null;this.roofs=ci==5?paintRoofs(P,q):null;
+    this.rocks=[96,118,150,132].map((w,i)=>paintRock(P,w,640,61+i+ci*9,q));this.jawU=paintJaw(P,1,q);this.jawD=paintJaw(P,0,q);this.wall=paintRock(P,150,620,83+ci,q,{cracks:1,bare:1});this.main=ci==1?paintRock(P,620,460,97,q*.9,{gold:1}):null;this.storm=[91,92].map(i=>paintStormCloud(P,i,q));this.tower=paintTower(P,q);
+    this.lanka=ci>=4?paintLanka(P,q):null;this.houses=ci==5?[0,1,2,3].map(i=>paintHouse(P,q,i)):null;this.roofs=ci==5?paintRoofs(P,q):null;
     if(!this.small||this.smallQ!=q){this.small=mSmall(q);this.smallQ=q}
     /* handmade paper over everything */
     if(!this.paper){const n=512,p=this.paper=cnv(n,n),x=p.getContext('2d'),d=x.createImageData(n,n),R=rng(3);for(let i=0;i<n*n;i++){const y=i/n|0,a=R(),z=a>.5;d.data[i*4]=d.data[i*4+1]=z?255:40;d.data[i*4+2]=z?230:20;d.data[i*4+3]=Math.abs(a-.5)*30+(y%4==0?4:0)}x.putImageData(d,0,0)}
     this.vig=cnv(v.w*q,(v.bot-v.top)*q);{const x=this.vig.getContext('2d');x.fillStyle=x.createPattern(this.paper,'repeat');x.fillRect(0,0,9999,9999)}},
-  back(c,v,cam,t){const P=this.M;c.drawImage(this.sky,0,v.top,v.w,HORIZON+20-v.top);
+  back(c,v,cam,t,near=0){const P=this.M;c.drawImage(this.sky,0,v.top,v.w,HORIZON+20-v.top);
     /* cranes */
     for(let i=0;i<7;i++){const X=((i%4*46+(i>>2)*30+900-(cam*.1+t*9))%(v.w+700)+v.w+700)%(v.w+700)-200,Y=170+Math.abs(i-3)*17+Math.sin(t+i)*4,f=Math.sin(t*5+i)*9;shape(c,[[X-13,Y],[X-3,Y-3],[X+15,Y-2],[X+3,Y+3]],Q.cream,Q.ink,1.3);shape(c,[[X-4,Y-1],[X-9,Y-11-f],[X+4,Y-1]],Q.cream,Q.ink,1.3)}
     this.strip(c,this.band,1500,this.bh,cam*.03+t*4,(v.tall?v.top:-46),v);if(!v.tall&&v.top<-46){c.fillStyle=P.band;c.fillRect(0,v.top,v.w,-46-v.top+1)}
-    this.strip(c,this.far,2200,150,cam*.085,HORIZON-138,v);this.rowsM(c,v,cam,t,0,5)},
+    this.strip(c,this.far,2200,150,cam*.085,HORIZON-138,v);if(this.lanka){const s=lerp(.42,1.05,near),w=1500*s,h=560*s;c.drawImage(this.lanka,lerp(v.w*.62,v.w*.5,near)-w*.5+lerp(90,0,near),HORIZON+16-h+60*s,w,h)}this.rowsM(c,v,cam,t,0,5)},
   rowsM(c,v,cam,t,a,b){for(let i=a;i<b;i++){const o=this.sea[i];this.strip(c,o.c,1200,o.h,cam*lerp(.12,1,Math.pow(o.k,1.3))+t*lerp(3,14,o.k)+i*317,this.rowY(i)-8-o.k*12+Math.sin(t*1.3+i*1.9)*lerp(.6,4.5,o.k),v);
     if(i==2||i==3)for(let n=0;n<3;n++){const pr=i==2?.34:.55,sp=v.w+500,X=((n*sp/3+i*190-cam*pr+t*16)%sp+sp)%sp-150,y=this.rowY(i)+(i==2?25:34)+Math.sin(t*1.4+n*2+i)*4;fish_(c,X,y,i==2?.3:.42,Math.sin(t*1.1+n)*.12,['#d8a54a',Q.cream,'#d79a8c'][(n+i)%3])}}},
   front(c,v,cam,t){this.rowsM(c,v,cam,t,5,7);const o=this.sea[6];c.fillStyle=this.M.sea[1];for(let y=SEA+120,i=0;y<v.bot;y+=74,i++){this.strip(c,o.c,1200,o.h,cam*(1.08+i*.08)+t*16+i*431,y+Math.sin(t+i)*5,v)}
@@ -176,6 +175,6 @@ function folioImg(i){i%=folioArt.length;if(folioC[i])return folioC[i];const f=cn
   /* the painter's under-drawing: only the line shows through a wash of paper */
   const g=cnv(FW,FH),y=g.getContext('2d');y.drawImage(f,0,0);const d=y.getImageData(0,0,FW,FH),p=d.data;for(let k=0;k<p.length;k+=4){const l=(p[k]*.3+p[k+1]*.55+p[k+2]*.15)/255,z=Math.pow(clamp(l*1.6,0,1),.8);p[k]=lerp(176,246,z);p[k+1]=lerp(120,234,z);p[k+2]=lerp(92,208,z)}y.putImageData(d,0,0);
   const r=rng(90+i),o=Array.from({length:FOLIO},(_,k)=>[(k%10+.5+(r()-.5)*.5)*FW/10,((k/10|0)+.5+(r()-.5)*.5)*FH/6,78+r()*18]);for(let k=o.length-1;k>0;k--){const j=r()*(k+1)|0;[o[k],o[j]]=[o[j],o[k]]}return folioC[i]={f,g,o}}
-function drawFolio(c,i,n){const{f,g,o}=folioImg(i),x=c.getContext('2d');if(n>=FOLIO){x.drawImage(f,0,0,c.width,c.height);return}const m=drawFolio.m||(drawFolio.m=cnv(FW,FH)),y=m.getContext('2d');y.globalCompositeOperation='source-over';y.clearRect(0,0,FW,FH);for(let k=0;k<Math.ceil(n);k++){const[X,Y,R]=o[k],s=Math.min(1,n-k);y.beginPath();for(let a=0;a<20;a++){const q=R*s*(1+.13*Math.sin(a*2.3+k)+.07*Math.sin(a*5.1+k*2));y.lineTo(X+Math.cos(a/20*TAU)*q*1.12,Y+Math.sin(a/20*TAU)*q*.95)}y.fill()}y.globalCompositeOperation='source-in';y.drawImage(f,0,0);x.drawImage(g,0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height)}
+function drawFolio(c,i,n){const{f,g,o}=folioImg(i),x=c.getContext('2d');if(n>=FOLIO){x.drawImage(f,0,0,c.width,c.height);drawFolio.seal(x,c.width);return}const m=drawFolio.m||(drawFolio.m=cnv(FW,FH)),y=m.getContext('2d');y.globalCompositeOperation='source-over';y.clearRect(0,0,FW,FH);for(let k=0;k<Math.ceil(n);k++){const[X,Y,R]=o[k],s=Math.min(1,n-k);y.beginPath();for(let a=0;a<20;a++){const q=R*s*(1+.13*Math.sin(a*2.3+k)+.07*Math.sin(a*5.1+k*2));y.lineTo(X+Math.cos(a/20*TAU)*q*1.12,Y+Math.sin(a/20*TAU)*q*.95)}y.fill()}y.globalCompositeOperation='source-in';y.drawImage(f,0,0);x.drawImage(g,0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height)}
 Object.assign(TEXT.en,{album:'Album',folio:['The leap over the ocean','Jambavan reminds him'],painted:(a,b)=>`${a} of ${b} brush strokes`,strokes:n=>n==1?'1 new brush stroke':`${n} new brush strokes`,howalbum:'Every garland lays one stroke of colour. Lotuses lay four.',finished:'Finished',soonch:'Being painted'});
 Object.assign(TEXT.hi,{album:'चित्रावली',folio:['समुद्र पर छलांग','जाम्बवान याद दिलाते हैं'],painted:(a,b)=>`${b} में से ${a} रंग भरे`,strokes:n=>`${n} नए रंग भरे`,howalbum:'हर माला एक रंग भरती है। हर कमल चार।',finished:'पूरा हुआ',soonch:'अभी बन रहा है'});

@@ -168,3 +168,15 @@ h1{color:#fff3d8;text-shadow:-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2
 @media(max-height:460px){.panel:has(.fol)>.fol canvas{max-width:100%}.panel:has(.fol)>p:not(.gift):not(.soft){font-size:14px;line-height:1.2}.panel:has(.fol){gap:5px 20px;padding:6px 14px}.panel:has(.fol) .big .lot i{width:26px}.gain{font-size:24px}.album canvas{max-width:56vh}.panel.album{gap:4px;padding:6px 16px}}
 .tall #ui.title{width:100%;max-width:none;justify-self:stretch}.tall #ui>.title{width:100%;justify-self:stretch;max-width:400px;margin-inline:auto}.tall #ui h1{width:100%}
 .tall #ui{grid-template-columns:minmax(0,1fr)}
+
+.gal{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.gal button{width:100%;height:100%;display:grid;gap:3px;align-content:start;padding:6px 6px 8px;font-size:15px;line-height:1.2}.gal canvas,.ch canvas,.story .plate{position:static;width:100%;height:auto;aspect-ratio:8/5;display:block}.gal span{color:var(--red);font-size:14px;font-variant-numeric:tabular-nums}
+.ch,.ch:hover{box-shadow:none;padding:8px 8px 10px;min-height:0;background:var(--cream)}.ch>:not(canvas){margin-inline:3px}.ch canvas{margin-bottom:5px}.ch:disabled{filter:none;opacity:.72}
+.skies{display:grid;grid-template-columns:1.25fr 1fr;gap:9px}.skies button{padding:7px 8px;line-height:1.15;min-height:58px}.today,.today:hover{background:var(--deep);color:#fff3d8}.today small{color:#f6d774}.skies button:last-child{font:400 19px/1.15 "Yatra One",Mukta,serif;color:var(--ink)}
+.story .plate{width:min(560px,100%,66vh)}
+@media(max-width:700px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.ch{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:11px;align-content:center}.ch canvas{grid-row:1/span 3;margin:0}.ch>:not(canvas){margin:0}.today span{font-size:19px}}
+@media(max-height:460px){.skies button{min-height:40px;padding:3px 6px}.skies button:last-child{font-size:16px}.gal{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.gal button{font-size:12.5px;padding:4px}.gal span{font-size:12.5px}.story .plate{width:44vh}}
+/* home on phones: keep Hanuman in sight */
+.tall .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tall .tile{min-height:62px;font-size:13px;padding:7px 2px 6px}.tall .tile svg{width:25px}.tall .title nav{gap:9px;margin-top:0}.tall .skies button{min-height:50px}.tall .today small{display:none}.tall button.huge{min-height:64px;padding-block:9px;font-size:27px}
+@media(max-height:460px){.today small{display:none}.title nav{gap:6px;margin-top:6px}.title h1{font-size:min(11.5vh,6vw)}button.huge{min-height:46px;padding-block:6px;font-size:21px}.tile{min-height:46px}.skies button{min-height:36px}.story:has(.plate){width:100%;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center}.story:has(.plate) .plate{grid-row:1/span 2;width:76vh}}
+#hud:has(#boss.on)~#toast{top:calc(158px + var(--st))}.tall #hud:has(#boss.on)~#toast{top:calc(222px + var(--st))}
+@media(max-height:460px){.title h1{max-width:38vw}#hud:has(#boss.on)~#toast{top:calc(104px + var(--st))}}

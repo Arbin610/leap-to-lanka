@@ -2,7 +2,7 @@
 const cv=document.getElementById('c'),cx=cv.getContext('2d',{alpha:false}),$=i=>document.getElementById(i);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const snd=new Sound(),W=new World();
-const SAVE='leap-to-lanka-miniature-preview';
+const SAVE=/github\.io$/.test(location.hostname)?'leap-to-lanka-v1':'leap-to-lanka-miniature-preview';
 const save=Object.assign({open:0,lotus:[0,0,0,0,0,0],best:[0,0,0,0,0,0],endless:0,lang:(navigator.language||'').startsWith('hi')?'hi':'en',music:true,sfx:true,seen:false,wallet:0,boon:{},look:'saffron',looks:['saffron'],mis:[],tier:0,day:'',streak:0,total:0,dly:{}},(()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}})());
 while(save.lotus.length<6)save.lotus.push(0);while(save.best.length<6)save.best.push(0);if(save.done&&save.open<5)save.open=5;
 const store=()=>{try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}};
@@ -90,7 +90,7 @@ const P_=p=>{if(G.parts.length<240)G.parts.push(p)};
 function burst(sx,y,n,k,sp=260,col){for(let i=0;i<n;i++){const a=Math.random()*TAU,s=sp*(.3+Math.random());P_({k,x:sx+G.cam,y,vx:Math.cos(a)*s+speed()*.6,vy:Math.sin(a)*s-60,g:k=='petal'?160:500,l:1,m:.6+Math.random()*.7,r:3+Math.random()*7,a:Math.random()*6,w:Math.random()*8-4,col})}}
 function ring(sx,y,col,r){P_({k:'ring',x:sx+G.cam,y,l:1,m:.55,col,R:r,rel:1})}
 function splash(sx,n=14){for(let i=0;i<n;i++)P_({k:'drop',x:sx+G.cam+(Math.random()-.5)*50,y:SEA,vx:speed()*.7+(Math.random()-.5)*220,vy:-160-Math.random()*330,g:900,l:1,m:.8,r:2+Math.random()*5})}
-function smash(e,sx,y){e.dead=1;count('smash');if(!G.hook)earn(5);award(250,sx,y-40,T.pop.smash);snd.fx('smash');G.shake=18;G.stop=.06;const H=Math.min(e.h||SEA-(e.top||60),480);for(let i=0;i<26;i++)P_({k:'chip',x:sx+G.cam+(Math.random()-.5)*130,y:SEA-Math.random()*H,vx:speed()+Math.random()*520,vy:-420*Math.random(),g:900,l:1,m:1.1,r:9+Math.random()*24,a:Math.random()*6,w:Math.random()*10-5,col:W.P.rock[1+(Math.random()*3|0)],sd:Math.random()*9})}
+function smash(e,sx,y){P_({k:'star',x:sx+G.cam-30,y,l:1,m:.42,R:250,a:Math.random()});e.dead=1;count('smash');if(!G.hook)earn(5);award(250,sx,y-40,T.pop.smash);snd.fx('smash');G.shake=18;G.stop=.06;const H=Math.min(e.h||SEA-(e.top||60),480);for(let i=0;i<26;i++)P_({k:'chip',x:sx+G.cam+(Math.random()-.5)*130,y:SEA-Math.random()*H,vx:speed()+Math.random()*520,vy:-420*Math.random(),g:900,l:1,m:1.1,r:9+Math.random()*24,a:Math.random()*6,w:Math.random()*10-5,col:W.P.rock[1+(Math.random()*3|0)],sd:Math.random()*9})}
 
 /* half-width of a rock at depth d below its top */
 const rockHalf=(w,d)=>w/2*Math.min(1,.36+Math.pow(Math.max(0,d)/150,.7)*.64)*.88;
@@ -193,7 +193,7 @@ const foe=()=>{count('foe');earn(3);if(hero.dash>0){hero.ch=Math.min(maxDash(),h
 function garland(x,y){count('garland');G.chain++;const n=5+lvl('garland')*3;earn(n*(G.flow>0?2:1));award(100,x,y-34,`${T.pop.garland} +${n*(G.flow>0?2:1)}`);snd.fx('garland',G.chain);ring(x,y,'#ffb03a',120);
   if(G.chain>=3&&G.flow<=0){G.flow=8;count('flow');snd.fx('diya');snd.fx('ready');ring(hx(),hero.y,'#fff0a8',420);burst(hx(),hero.y,26,'petal',420);G.flash=.4;G.flashC='#ffd98a';toast(T.pop.flow)}}
 /* missions listen to everything that happens */
-function count(k,n=1){if(G.hook)return;if(k=='garland'||k=='lotus')save.paint=(save.paint||0)+(k=='lotus'?4*n:n);G.st[k]=(G.st[k]||0)+n;for(const m of save.mis)if(m.k==k&&m.p<m.n){m.p=Math.min(m.n,m.p+n);if(m.p>=m.n){toast(T.misdone);snd.fx('diya')}}}
+function count(k,n=1){if(G.hook)return;if(k=='garland'||k=='lotus')stroke(k=='lotus'?4*n:n);G.st[k]=(G.st[k]||0)+n;for(const m of save.mis)if(m.k==k&&m.p<m.n){m.p=Math.min(m.n,m.p+n);if(m.p>=m.n){toast(T.misdone);snd.fx('diya')}}}
 
 /* ---------- the first ten seconds ---------- */
 function startHook(){

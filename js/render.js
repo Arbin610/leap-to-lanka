@@ -9,8 +9,8 @@ function tailTip(){const t=G.t,s=hero.s,k=clamp(hero.vy/430,-1,1),a=k*.26-.06,x=
 function tailFire(c,t,ex=0,ey=0){const[x,y]=tailTip(),s=hero.s;glow(c,x+ex,y+ey,120*s+40,'#ff8a2a',.75);for(let i=0;i<4;i++)flame(c,x+ex-i*17*s,y+ey+4-i*3*s,(64-i*9)*s,(30-i*4)*s,t,i*2.1,-1.15);
   if(Math.random()<.8)P_({k:'spark',x:G.cam+x+ex,y:y+ey,vx:speed()*.25,vy:30+Math.random()*120,g:160,l:1,m:.9,r:3+Math.random()*4,col:Math.random()<.5?'#ffb23a':'#ff6a2a'})}
 /* the far city catches, roof by roof, as the player lights the near ones */
-function cityFire(c,t,near,n){const s=lerp(.42,1.05,near),w=1500*s,h=560*s,X=lerp(v.w*.62,v.w*.5,near)-w*.5+lerp(90,0,near),Y=HORIZON+16-h+60*s;n=Math.min(46,n|0);
-  for(let i=0;i<n;i++){const u=.13+.74*((i*.618034)%1),y=Y+(560-70-250*Math.pow(Math.sin(u*Math.PI),.7)-20-((i*37)%60))*s,x=X+u*w;if(x<-40||x>v.w+40)continue;if(i%3==0)glow(c,x,y,70*s,'#ff7a2a',.5);flame(c,x,y,(54+i%4*16)*s,(24+i%3*6)*s,t,i*2.3,-.2)}}
+function cityFire(c,t,near,n){const s=lerp(.42,1.05,near),w=1500*s,h=560*s,X=lerp(v.w*.62,v.w*.5,near)-w*.5+lerp(90,0,near),Y=HORIZON+16-h+92*s;n=Math.min(46,n|0);
+  for(let i=0;i<n;i++){const u=.13+.74*((i*.618034)%1),y=Y+(560-70-250*Math.pow(Math.sin(u*Math.PI),.7)+(i*37%5)*30)*s,x=X+u*w;if(x<-40||x>v.w+40)continue;if(i%3==0)glow(c,x,y,70*s,'#ff7a2a',.5);flame(c,x,y,(54+i%4*16)*s,(24+i%3*6)*s,t,i*2.3,-.2)}}
 function drawWinds(c,t){for(const e of G.ents){if(e.k!='wind'||e.dead)continue;const x0=e.x-e.w/2-G.cam;if(x0>v.w+60||x0+e.w<-60)continue;c.save();c.lineCap='round';c.lineJoin='round';
   const a=Math.max(0,-x0-40),b=Math.min(e.w,v.w-x0+40);const path=(o,f)=>{c.beginPath();for(let u=a;u<=b;u+=26){const y=windY(e,u)+o*Math.min(1,u/140,(e.w-u)/140)+Math.sin(u*.012+f-t*3)*5;u==a?c.moveTo(x0+u,y):c.lineTo(x0+u,y)}c.stroke()};
   c.strokeStyle='rgba(225,250,240,.13)';c.lineWidth=92;path(0,0);c.strokeStyle='rgba(225,250,240,.12)';c.lineWidth=54;path(0,1);
@@ -84,6 +84,7 @@ function drawParts(c,dt){
     case'puff':c.fillStyle='#3a4458';c.globalAlpha=a*.6;c.beginPath();c.arc(x,p.y,p.r*3.4*(1.4-p.l),0,TAU);c.fill();break;
     case'drop':c.fillStyle=W.P.foam;c.beginPath();c.ellipse(x,p.y,p.r*.7,p.r*1.2,Math.atan2(p.vy,p.vx-speed())+1.57,0,TAU);c.fill();break;
     case'chip':c.save();c.translate(x,p.y);c.rotate(p.a);shape(c,[[-p.r*.6,-p.r*.4],[p.r*.2,-p.r*.6],[p.r*.7,0],[p.r*.2,p.r*.6],[-p.r*.5,p.r*.4]],p.col,INK,1.5);c.restore();break;
+    case'star':{const u=1-p.l,R=p.R*(.35+.65*ease(Math.min(1,u*2.4)));c.globalAlpha=Math.min(1,p.l*3);c.save();c.translate(x,p.y);c.rotate(p.a);for(const[k,f]of[[1,Q.red],[.74,'#ef8a24'],[.48,Q.goldL],[.24,Q.cream]]){c.beginPath();for(let i=0;i<28;i++){const a=i/28*TAU,q=R*k*(i%2?.62:1+.18*Math.sin(i*5.3));c.lineTo(Math.cos(a)*q,Math.sin(a)*q)}c.closePath();c.fillStyle=f;c.fill();c.strokeStyle=Q.ink;c.lineWidth=3;c.lineJoin='round';c.stroke()}c.restore();break}
     case'ring':{const u=1-p.l;c.strokeStyle=p.col;c.globalAlpha=p.l;c.lineWidth=14*p.l;c.beginPath();c.arc(x,p.y,p.R*ease(u),0,TAU);c.stroke();break}
     case'text':c.font=`26px "Yatra One","Mukta",serif`;c.textAlign='center';c.lineWidth=6;c.lineJoin='round';c.strokeStyle='rgba(30,10,20,.75)';c.strokeText(p.s,x,p.y);c.fillStyle='#fff0b4';c.fillText(p.s,x,p.y);break}}
   c.globalAlpha=1;G.parts=G.parts.filter(p=>p.l>0)}
@@ -132,7 +133,7 @@ function draw(dt){
   if(G.pool>0)for(let i=0;i<3;i++){c.save();c.globalAlpha=.35+.5*G.pool;limb(c,[[H+(i-1)*18,hero.y+12],[H+(i-1)*34+Math.sin(t*6+i)*14,lerp(hero.y,SEA,.55)],[H+(i-1)*22,SEA+16]],[3,8,17],'#1c0d30');c.restore()}
   for(const e of G.ents)if(!e.dead&&('flower lotus diya storm guard arrow orb fire'.includes(e.k)))drawEnt(c,e,t);
   if(front&&(b.st=='gape'||b.t<.36))drawBoss(c,b,t,H);
-  if(G.dark>0){c.fillStyle=`rgba(34,4,16,${G.dark*.93})`;c.fillRect(-20,v.top-20,v.w+40,v.bot-v.top+40);glow(c,H,hero.y,190,'#ffc45c',.7*G.dark)}
+  if(G.dark>0)insideArt(c,G.dark,H);
   /* Hanuman */
   if(G.mode=='fail'){G.failT+=dt;const y=Math.min(hero.y+G.failT*G.failT*700,SEA+150);if(y<SEA+140)heroAt(c,H,y,hero.s,{vy:430,rot:.5});else if(!G.fsp){G.fsp=1;splash(H,26)}}
   else{G.fsp=0;let ex=0,ey=0;if(G.ending){const u=Math.max(0,G.ending-.9);ex=u*u*620;ey=-u*u*150;if(G.ci==5&&!G.endless){const w=Math.max(0,G.ending-.5);ex=w*110;ey=Math.min(SEA-hero.y+190,-90*Math.sin(Math.min(1,w*1.6)*Math.PI)+w*w*(SEA-hero.y+60)*.7)}}
