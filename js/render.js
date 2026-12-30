@@ -105,14 +105,14 @@ function drawScene(c,t,dt){ /* title, shore and ending use the live world */
     shadowBlob(c,x-20,150,.22);heroAt(c,x,y,s,{vy:Math.cos(t*1.1)*-90,rot:-.1+Math.sin(t*.8)*.025});
   }else if(G.mode=='intro'){
     const k=G.wake||0,s=(tall?1.42:1.55)*(1+k*.16);if(!cliff||cliff.n==4)cliff=paintRock(PAL[0],760,430,5,1.2,{flat:1});
-    W.back(c,v,t*6,t);const cx0=tall?v.w*.4:v.w*.34,top=SEA-130;c.drawImage(cliff,cx0-470,top-26,812,456);W.front(c,v,t*6,t);W.foam(c,cx0-64,760,t,1.2);air(c,t);
+    W.back(c,v,t*6,t);const cx0=tall?v.w*.4:v.w*.34,top=SEA-130;{const m=cliff.m;c.drawImage(cliff,cx0-444-m,top-m,760+2*m,430+m)};W.front(c,v,t*6,t);W.foam(c,cx0-64,760,t,1.2);air(c,t);
     if(k>0)glow(c,cx0+60,top-110,lerp(180,520,k),'#ffd76a',k*.85);
     G.reach=(G.reach||0)+((G.lineI>=1?1:0)-(G.reach||0))*Math.min(1,dt*3);lit(c,q=>drawJambavan(q,t,ease(G.reach)),cx0-70+(tall?-20:-12),top+6,tall?1.5:1.6,v.S,[-120,-210,240,220],W.P.L,0,1);
     lit(c,q=>drawSeated(q,t,G.lineI>=2?Math.max(.55,k):G.lineI*.12),cx0+92,top-18-k*8+(k>.05?Math.sin(t*50)*k*2:0),s,v.S,[-100,-160,220,220],W.P.L);
     if(k>.1&&Math.random()<k*.8)P_({k:'spark',x:G.cam+cx0+60+(Math.random()-.5)*200,y:top+10,vx:0,vy:-200-Math.random()*240,l:1,m:1,r:3+Math.random()*5,g:-60});drawParts(c,dt);
   }else if(G.mode=='ending'){
     W.back(c,v,t*4,t,.8);if(G.ci==5)glow(c,v.w*.5,HORIZON-60,v.w*.5,'#ff6a2a',.55),cityFire(c,t,.8,44);if(!cliff||cliff.n!=4){cliff=paintRock(PAL[4],760,430,5,1.2,{flat:1});cliff.n=4}
-    const x0=tall?v.w*.36:v.w*.27,top=SEA-120;c.drawImage(cliff,x0-480,top-26,812,456);W.front(c,v,t*4,t);W.foam(c,x0-74,760,t,1.2);air(c,t);lit(c,q=>drawSeated(q,t,1),x0+60,top-16,tall?1.2:1.3,v.S,[-100,-160,220,220],W.P.L);
+    const x0=tall?v.w*.36:v.w*.27,top=SEA-120;{const m=cliff.m;c.drawImage(cliff,x0-454-m,top-m,760+2*m,430+m)};W.front(c,v,t*4,t);W.foam(c,x0-74,760,t,1.2);air(c,t);lit(c,q=>drawSeated(q,t,1),x0+60,top-16,tall?1.2:1.3,v.S,[-100,-160,220,220],W.P.L);
   }
 }
 function draw(dt){

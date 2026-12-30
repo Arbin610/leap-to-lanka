@@ -2,7 +2,7 @@
 const cv=document.getElementById('c'),cx=cv.getContext('2d',{alpha:false}),$=i=>document.getElementById(i);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const snd=new Sound(),W=new World();
-const SAVE='leap-to-lanka-v1';
+const SAVE='leap-to-lanka-miniature-preview';
 const save=Object.assign({open:0,lotus:[0,0,0,0,0,0],best:[0,0,0,0,0,0],endless:0,lang:(navigator.language||'').startsWith('hi')?'hi':'en',music:true,sfx:true,seen:false,wallet:0,boon:{},look:'saffron',looks:['saffron'],mis:[],tier:0,day:'',streak:0,total:0,dly:{}},(()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}})());
 while(save.lotus.length<6)save.lotus.push(0);while(save.best.length<6)save.best.push(0);if(save.done&&save.open<5)save.open=5;
 const store=()=>{try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}};
@@ -193,7 +193,7 @@ const foe=()=>{count('foe');earn(3);if(hero.dash>0){hero.ch=Math.min(maxDash(),h
 function garland(x,y){count('garland');G.chain++;const n=5+lvl('garland')*3;earn(n*(G.flow>0?2:1));award(100,x,y-34,`${T.pop.garland} +${n*(G.flow>0?2:1)}`);snd.fx('garland',G.chain);ring(x,y,'#ffb03a',120);
   if(G.chain>=3&&G.flow<=0){G.flow=8;count('flow');snd.fx('diya');snd.fx('ready');ring(hx(),hero.y,'#fff0a8',420);burst(hx(),hero.y,26,'petal',420);G.flash=.4;G.flashC='#ffd98a';toast(T.pop.flow)}}
 /* missions listen to everything that happens */
-function count(k,n=1){if(G.hook)return;G.st[k]=(G.st[k]||0)+n;for(const m of save.mis)if(m.k==k&&m.p<m.n){m.p=Math.min(m.n,m.p+n);if(m.p>=m.n){toast(T.misdone);snd.fx('diya')}}}
+function count(k,n=1){if(G.hook)return;if(k=='garland'||k=='lotus')save.paint=(save.paint||0)+(k=='lotus'?4*n:n);G.st[k]=(G.st[k]||0)+n;for(const m of save.mis)if(m.k==k&&m.p<m.n){m.p=Math.min(m.n,m.p+n);if(m.p>=m.n){toast(T.misdone);snd.fx('diya')}}}
 
 /* ---------- the first ten seconds ---------- */
 function startHook(){
