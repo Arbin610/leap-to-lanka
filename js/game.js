@@ -37,14 +37,14 @@ function race(){writeTrail();if(!G.ghost||G.gdone)return;const g=ghostAt();if(g)
 
 function start(ci,o={}){
   const seed=o.seed||(Date.now()|0);G.fair=!!o.seed;
-  Object.assign(G,{mode:'play',ci,endless:!!o.endless,seed,daily:o.daily||0,rival:o.rival||0,ghost:o.trail?readTrail(o.trail):null,gx:0,gdone:0,trail:'',tq:0,tcam:0,ents:[],parts:[],cam:0,step:0,nx:0,lights:maxLights(),bank:0,chain:0,flow:0,grp:{},st:{},hook:0,ty:null,tejas:0,score:0,combo:0,comboT:0,got:0,lot:0,lotMask:[],boss:null,hint:null,falls:0,time:0,r:rng(o.endless?seed:99),shake:0,flash:0,stop:0,ending:0,sky:ci,fade:null,wind:0,win:0,burn:0,spared:0,quench:0,hinted:{}});
+  Object.assign(G,{mode:'play',ci,endless:!!o.endless,seed,daily:o.daily||0,rival:o.rival||0,ghost:o.trail?readTrail(o.trail):null,gx:0,gdone:0,trail:'',tq:0,tcam:0,ents:[],parts:[],cam:0,step:0,nx:0,lights:maxLights(),bank:0,chain:0,flow:0,grp:{},st:{},hook:0,ty:null,tejas:0,score:0,combo:0,comboT:0,got:0,lot:0,lotMask:[],boss:null,hint:null,falls:0,time:0,r:rng(o.endless?seed:99),shake:0,flash:0,stop:0,ending:0,sky:ci,fade:null,wind:0,win:0,ride:null,push:0,hold:0,rel:0,burn:0,spared:0,quench:0,hinted:{}});
   Object.assign(hero,{y:330,vy:0,s:.8,big:0,inv:0,ox:0,dx:0,dash:0,ch:maxDash()});G.lotN=0;
   G.nx=0;G.cp=null;mark();paint(ci);snd.stop();snd.start(ci,1);fill();hud(true);show(null);
 }
 const mark=()=>{G.cp={cam:G.cam,step:G.step,nx:G.nx,score:G.score,burn:G.burn,mask:G.lotMask.slice(),tejas:G.tejas,got:G.got,n:G.lotN,ents:G.ents.filter(e=>!e.dead&&!e.fly&&e.x>G.cam+hx()+50).map(e=>({...e})),y:hero.y}};
 function respawn(){
   const c=G.cp;G.falls++;const gift=G.falls>=2;
-  Object.assign(G,{mode:'play',cam:c.cam,step:c.step,nx:c.nx,score:Math.floor(c.score*.9),burn:c.burn,wind:0,lotMask:c.mask.slice(),tejas:c.tejas,got:c.got,lotN:c.n,ents:c.ents.map(e=>({...e})),parts:[],lights:maxLights()+(gift?1:0),chain:0,flow:0,ty:null,boss:null,combo:0,hint:null,ending:0,stop:0});
+  Object.assign(G,{mode:'play',cam:c.cam,step:c.step,nx:c.nx,score:Math.floor(c.score*.9),burn:c.burn,wind:0,ride:null,lotMask:c.mask.slice(),tejas:c.tejas,got:c.got,lotN:c.n,ents:c.ents.map(e=>({...e})),parts:[],lights:maxLights()+(gift?1:0),chain:0,flow:0,ty:null,boss:null,combo:0,hint:null,ending:0,stop:0});
   Object.assign(hero,{y:clamp(c.y,150,420),vy:0,big:0,inv:1.6,ox:0,dx:0,dash:0,ch:maxDash()});G.grp={};for(const e of G.ents)if(e.g){const q=G.grp[e.g]||(G.grp[e.g]={n:0,c:0});q.n++}snd.start(G.ci,1);snd.level=1;hud(true);show(null);
 }
 function paint(ci){G.ci=ci;W.build(ci,v,v.S);G.ready=true}
@@ -106,11 +106,16 @@ function step(dt){
   /* steering: he goes where he is pointed and glides level when let go */
   let pull=G.boss&&G.boss.pull?G.boss.pull*(sm?.5:1):0;
   let pool=0;
-  /* a stream of his father's wind: hold its line and it carries him */
-  {let on=0;for(const e of G.ents)if(e.k=='wind'){const u=G.cam+H-e.x+e.w/2;if(u>0&&u<e.w&&Math.abs(hero.y-windY(e,u))<54+r*.4)on=1}if(on&&!G.win){snd.fx('wind');if(!G.hinted.w1){G.hinted.w1=1}}G.win=on;G.wind+=((on?1:0)-G.wind)*Math.min(1,dt*(on?5:2.5));if(on)G.score+=dt*90}
+  /* a stream of his father's wind: come near it and it takes him along its curve.
+     Holding a key, or a clear swipe, breaks him free */
+  let ride=G.ride;
+  if(!ride&&!G.boss)for(const e of G.ents)if(e.k=='wind'&&!e.off&&!e.dead){const u=G.cam+H-e.x+e.w/2;if(u>-130&&u<e.w-160&&Math.abs(hero.y-windY(e,Math.max(0,u)))<150){ride=G.ride=e;G.push=G.hold=0;snd.fx('wind')}}
+  if(ride){const u=G.cam+H-ride.x+ride.w/2;G.hold=G.axis?G.hold+dt:0;G.push*=1-Math.min(1,dt*2.5);if(u>ride.w-30||G.hold>.28||Math.abs(G.push)>130||G.boss){ride.off=1;ride=G.ride=null;G.ty=null;G.rel=1;hero.vy*=.4}}
+  G.win=ride?1:0;G.wind+=(G.win-G.wind)*Math.min(1,dt*(ride?5:2.5));if(ride)G.score+=dt*90;
   for(const e of G.ents)if(e.k=='pool'&&!sm&&hero.big<=0&&Math.abs(e.x-G.cam-H)<e.w/2){const k=clamp((hero.y-225)/270,0,1);pool=Math.max(pool,k);e.on=k}else if(e.k=='pool')e.on=0;
   G.pool=pool;pull+=340*pool;
-  {let a=G.axis;if(G.ty!=null&&!a)a=clamp((G.ty-hero.y)/52,-1,1);const top=G.ty!=null?620:500,want=a*top+(a?0:Math.sin(G.time*2.4)*14)+pull;
+  if(ride){const u=Math.max(0,G.cam+H-ride.x+ride.w/2),y=windY(ride,u),k=(windY(ride,u+6)-y)/6*sp;hero.vy+=(clamp(k+(y-hero.y)*6,-950,950)-hero.vy)*Math.min(1,dt*26)}
+  else{let a=G.axis;if(G.ty!=null&&!a)a=clamp((G.ty-hero.y)/52,-1,1);const top=G.ty!=null?620:500,want=a*top+(a?0:Math.sin(G.time*2.4)*14)+pull;
    hero.vy+=(want-hero.vy)*Math.min(1,dt*(a?13:8));if(hero.dash>0)hero.vy*=1-Math.min(1,dt*7)}
   if(!G.boss||G.boss.st!='inside')hero.y+=hero.vy*dt;
   if(hero.dash>0){hero.dash-=dt;if(hero.dash<=0)hero.inv=Math.max(hero.inv,.12)}
@@ -134,7 +139,7 @@ function step(dt){
   if(!G.ending)snd.level=hero.big>0||G.flow>0?3:G.boss?2:1;
   if(G.endless){const z=(G.sky+Math.floor(G.cam/9000))%5;if(z!=G.ci){const f=cnv(cv.width,cv.height);f.getContext('2d').drawImage(cv,0,0);G.fade={c:f,a:1};paint(z);snd.stop();snd.start(z,1)}}
 }
-const windY=(e,u)=>e.y+Math.sin(u/e.w*TAU*e.n)*e.a*Math.min(1,u/160);
+const windY=(e,u)=>e.y+Math.sin(u/e.w*TAU*e.n)*e.a*Math.min(1,u/160,Math.max(0,e.w-u)/160);
 /* his burning tail trails above and behind him: skim a roof and it catches */
 function light(e,x){e.fire=.01;G.burn++;const c=G.burn%10==0;award(c?600:80,x,SEA-e.h-70,c?G.burn+' '+T.pop.fires:'');earn(c?15:2);snd.fx('fire');count('fire');for(let i=0;i<12;i++)P_({k:'spark',x:x+G.cam+(Math.random()-.5)*90,y:SEA-e.h+Math.random()*60,vx:speed()*.3+Math.random()*160,vy:-120-Math.random()*260,g:-60,l:1,m:1,r:3+Math.random()*6,col:i%2?'#ffb23a':'#ff6a2a'})}
 function near(e,ok){if(ok&&!e.nm&&hero.big<=0){e.nm=1;count('close');earn(2);award(50,hx()+20,hero.y-50,T.pop.close);snd.fx('close')}}

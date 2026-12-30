@@ -106,8 +106,10 @@ const wy=e=>v.top+e.clientY/innerHeight*(v.bot-v.top),lim=y=>clamp(y,50,SEA-34);
 cv.addEventListener('pointerdown',e=>{e.preventDefault();snd.init();mode(e.pointerType!='mouse');
   if(e.pointerType=='mouse'){if(e.button==2){keys.add('tiny');upd()}else if(e.button==0)dash();return}
   if(!drag){drag={id:e.pointerId,y:wy(e),h:hero.y,t:performance.now(),m:0};G.ty=hero.y}try{cv.setPointerCapture(e.pointerId)}catch(x){}});
-addEventListener('pointermove',e=>{if(e.pointerType=='mouse'){if(G.mode=='play'&&(Math.abs(e.movementY)>0||G.ty!=null)&&!G.axis&&!e.target.closest('.act')){mode(false);G.ty=lim(wy(e))}return}
-  if(drag&&e.pointerId==drag.id){const y=wy(e),d=(y-drag.y)*1.55;drag.m=Math.max(drag.m,Math.abs(y-drag.y));const w=drag.h+d;G.ty=lim(w);if(w!=G.ty){drag.h=G.ty;drag.y=y}}});
+addEventListener('pointermove',e=>{if(e.pointerType=='mouse'){if(G.mode=='play'&&(Math.abs(e.movementY)>0||G.ty!=null)&&!G.axis&&!e.target.closest('.act')){mode(false);if(G.ride)tug(e.movementY*(v.bot-v.top)/innerHeight);else G.ty=lim(wy(e))}return}
+  if(drag&&e.pointerId==drag.id){const y=wy(e);if(G.ride||G.rel){if(G.ride)tug((y-(drag.l??y))*1.55);drag.l=drag.y=y;drag.h=hero.y;drag.m=99;G.rel=0;return}const d=(y-drag.y)*1.55;drag.l=y;drag.m=Math.max(drag.m,Math.abs(y-drag.y));const w=drag.h+d;G.ty=lim(w);if(w!=G.ty){drag.h=G.ty;drag.y=y}}});
+/* moving along with the wind hardly counts; pulling against it breaks free */
+const tug=d=>{G.push+=d*(d*hero.vy>0&&Math.abs(hero.vy)>50?.2:1)};
 /* a quick tap that does not slide is a dash */
 const off=e=>{if(e.pointerType=='mouse'){if(e.button==2){keys.delete('tiny');upd()}return}if(drag&&e.pointerId==drag.id){if(e.type=='pointerup'&&drag.m<12&&performance.now()-drag.t<190)dash();drag=null;G.ty=null}};for(const n of['pointerup','pointercancel'])addEventListener(n,off);
 document.addEventListener('contextmenu',e=>{if(e.target.tagName!='IMG')e.preventDefault()});document.addEventListener('touchmove',e=>{if(!e.target.closest('.panel'))e.preventDefault()},{passive:false});
