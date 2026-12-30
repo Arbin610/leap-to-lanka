@@ -2,6 +2,7 @@
 
 A hand-painted browser game from the Sundara Kanda. Plain HTML, CSS and JavaScript: no build step, no image or sound files, no network calls, no tracking.
 
+- **Play:** https://arbin610.github.io/leap-to-lanka/
 - **Play locally:** open `index.html`.
 - **Publish:** upload the folder (or the zip, with `index.html` at its root) to itch.io, GitHub Pages, Netlify or any static host.
 - `js/art.js` characters · `js/world.js` places · `js/audio.js` music and sounds · `js/levels.js` chapters · `js/game.js` rules · `js/render.js` drawing · `js/main.js` menus and input · `js/text.js` English and Hindi text
