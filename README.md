@@ -1,6 +1,6 @@
 # The Leap to Lanka
 
-A hand-painted browser game from the Sundara Kanda. Plain HTML, CSS and JavaScript: no build step, no image or sound files, no network calls, no tracking.
+A browser game from the Sundara Kanda, drawn in code in the style of Indian miniature paintings. Made with the help of AI (Claude). Plain HTML, CSS and JavaScript: no build step, no image or sound files, no network calls, no tracking.
 
 - **Play:** https://arbin610.github.io/leap-to-lanka/
 - **Play locally:** open `index.html`.
